@@ -15,14 +15,14 @@ from Backend.helper.low_quality import block_low_quality_upload, detect_low_qual
 from Backend.helper.manual_add import resolve_telegram_message, stamp_caption_with_id
 from Backend.helper.requests_manager import auto_fulfill
 from Backend.helper.metadata import caption_with_links, extract_default_id, has_raw_ref, metadata
-from Backend.helper.pyro import apply_video_thumb_to_metadata, clean_filename, finalize_media_name, get_readable_file_size, resolve_video_thumb_url
+from Backend.helper.pyro import apply_video_thumb_to_metadata, clean_filename, finalize_media_name, get_readable_file_size, resolve_video_thumb_url, get_log_msg
 from Backend.helper.settings_manager import SettingsManager
 from Backend.helper.skip_channel import is_skip_channel, route_to_skip_channel
 from Backend.helper.skip_reasons import make_reason
 from Backend.helper.skipped_files import record_skip
 from Backend.helper.split_files import parse_split_info
 from Backend.helper.subtitles import ingest_subtitle, is_subtitle_file, remove_subtitle
-from Backend.helper.task_manager import delete_message
+from Backend.helper.task_manager import edit_message, delete_message
 from Backend.logger import LOGGER
 
 file_queue = Queue()
@@ -248,6 +248,9 @@ async def _prepare_upload(client, message, override_id=None, season_hint=None, s
         return None
 
     title = _finalize_title(title, metadata_info)
+    if not title == message.caption and not metadata_info.get('group_key'):
+            LOGGER.info(f"Editing Caption for Message ID {message.id}: {get_log_msg(metadata_info)}")
+            create_task(edit_message(chat_id=message.chat.id, msg_id=message.id, new_caption=title))
     encoded = metadata_info.get("encoded_string") or await encode_string({"chat_id": int(channel), "msg_id": msg_id})
     await apply_video_thumb_to_metadata(metadata_info, message, encoded, client)
     return metadata_info, int(channel), msg_id, size, raw_size, title

@@ -17,6 +17,8 @@ _DEFAULTS: Dict[str, Any] = {
     "hide_catalog": False,
     "auth_channels": [],
     "tmdb_api": "",
+    "scrape_api": "",
+    "scrape_api_key": "",
     "tvdb_api": "",
     "base_url": "",
     "upstream_repo": "https://github.com/weebzone/Telegram-Stremio",
@@ -79,6 +81,8 @@ def _seed_from_env() -> Dict[str, Any]:
         "hide_catalog":                 Telegram.HIDE_CATALOG,
         "auth_channels":                list(Telegram.AUTH_CHANNEL),
         "tmdb_api":                     Telegram.TMDB_API,
+        "scrape_api":                   Telegram.SCRAPE_API,
+        "scrape_api_key":               getattr(Telegram, "SCRAPE_API_KEY", "") or "",
         "tvdb_api":                     getattr(Telegram, "TVDB_API", "") or "",
         "base_url":                     Telegram.BASE_URL,
         "upstream_repo":                Telegram.UPSTREAM_REPO,
@@ -193,6 +197,14 @@ class Settings:
     @property
     def tmdb_api(self) -> str:
         return str(self._d.get("tmdb_api") or "")
+
+    @property
+    def scrape_api(self) -> str:
+        return str(self._d.get("scrape_api") or "").rstrip("/")
+
+    @property
+    def scrape_api_key(self) -> str:
+        return str(self._d.get("scrape_api_key") or "").strip()
 
     @property
     def tvdb_api(self) -> str:
